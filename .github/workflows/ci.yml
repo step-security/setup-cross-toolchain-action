@@ -61,9 +61,9 @@ jobs:
           - { target: armv7-unknown-linux-gnueabi, os: ubuntu-22.04 }
           - { target: armv7-unknown-linux-gnueabi, os: ubuntu-24.04 }
           - { target: armv7-unknown-linux-gnueabihf, os: ubuntu-22.04 }
-          - { target: armv7-unknown-linux-gnueabihf, os: ubuntu-22.04-arm }
+          # - { target: armv7-unknown-linux-gnueabihf, os: ubuntu-22.04-arm } # TODO: https://github.com/taiki-e/setup-cross-toolchain-action/issues/53
           - { target: armv7-unknown-linux-gnueabihf, os: ubuntu-24.04, package: libc6-dbg } # armhf
-          - { target: armv7-unknown-linux-gnueabihf, os: ubuntu-24.04-arm, package: libc6-dbg } # armhf
+          # - { target: armv7-unknown-linux-gnueabihf, os: ubuntu-24.04-arm, package: libc6-dbg } # armhf, TODO: https://github.com/taiki-e/setup-cross-toolchain-action/issues/53
           # - { target: csky-unknown-linux-gnuabiv2, os: ubuntu-22.04 } # tier3
           # - { target: csky-unknown-linux-gnuabiv2, os: ubuntu-24.04 } # tier3
           # - { target: csky-unknown-linux-gnuabiv2hf, os: ubuntu-22.04 } # tier3
@@ -115,9 +115,9 @@ jobs:
           - { target: sparc64-unknown-linux-gnu, os: ubuntu-22.04 }
           - { target: sparc64-unknown-linux-gnu, os: ubuntu-24.04 }
           - { target: thumbv7neon-unknown-linux-gnueabihf, os: ubuntu-22.04 }
-          - { target: thumbv7neon-unknown-linux-gnueabihf, os: ubuntu-22.04-arm }
+          # - { target: thumbv7neon-unknown-linux-gnueabihf, os: ubuntu-22.04-arm } # TODO: https://github.com/taiki-e/setup-cross-toolchain-action/issues/53
           - { target: thumbv7neon-unknown-linux-gnueabihf, os: ubuntu-24.04 }
-          - { target: thumbv7neon-unknown-linux-gnueabihf, os: ubuntu-24.04-arm }
+          # - { target: thumbv7neon-unknown-linux-gnueabihf, os: ubuntu-24.04-arm } # TODO: https://github.com/taiki-e/setup-cross-toolchain-action/issues/53
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-24.04, package: libc6-dbg } # amd64
           - { target: host-tuple, os: ubuntu-24.04, package: libc6-dbg } # amd64
@@ -129,7 +129,7 @@ jobs:
           # rustc --print target-list | grep -F -e '-linux-musl'
           - { target: aarch64-unknown-linux-musl }
           - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
-          - { target: aarch64-unknown-linux-musl, runner: qemu-user@7.2 }
+          - { target: aarch64-unknown-linux-musl, runner: qemu-user@11.2 }
           - { target: aarch64-unknown-linux-musl, qemu: '7.2' }
           # - { target: aarch64_be-unknown-linux-musl } # tier3
           - { target: arm-unknown-linux-musleabi }
@@ -137,7 +137,7 @@ jobs:
           - { target: armv5te-unknown-linux-musleabi }
           - { target: armv7-unknown-linux-musleabi }
           - { target: armv7-unknown-linux-musleabihf }
-          - { target: armv7-unknown-linux-musleabihf, os: ubuntu-24.04-arm }
+          # - { target: armv7-unknown-linux-musleabihf, os: ubuntu-24.04-arm } # TODO: https://github.com/taiki-e/setup-cross-toolchain-action/issues/53
           # - { target: hexagon-unknown-linux-musl } # tier3
           - { target: i586-unknown-linux-musl }
           - { target: i686-unknown-linux-musl }
@@ -152,7 +152,7 @@ jobs:
           # - { target: powerpc64-unknown-linux-musl } # tier3
           - { target: powerpc64le-unknown-linux-musl }
           # - { target: riscv32gc-unknown-linux-musl } # tier3
-          - { target: riscv64gc-unknown-linux-musl }
+          # - { target: riscv64gc-unknown-linux-musl } # TODO: SIGSEGV due to a bug fixed in https://sourceware.org/pipermail/binutils-cvs/2023-May/062001.html
           # - { target: s390x-unknown-linux-musl } # tier3
           # - { target: thumbv7neon-unknown-linux-musleabihf } # tier3
           # - { target: wasm32-wali-linux-musl } # tier3
@@ -183,7 +183,7 @@ jobs:
           # FreeBSD
           # rustup target list | grep -F -e '-freebsd'
           # rustc --print target-list | grep -F -e '-freebsd'
-          - { target: aarch64-unknown-freebsd } # tier3
+          - { target: aarch64-unknown-freebsd }
           # - { target: armv6-unknown-freebsd } # tier3
           # - { target: armv7-unknown-freebsd } # tier3
           - { target: i686-unknown-freebsd }
@@ -221,7 +221,7 @@ jobs:
           # rustc --print target-list | grep -F -e '-wasi'
           - { target: wasm32-wasip1 }
           # - { target: wasm32-wasip1-threads } # TODO: memory allocation of 1664 bytes failed
-          - { target: wasm32-wasip2 }
+          # - { target: wasm32-wasip2 } # TODO: component imports instance `wasi:cli/exit@0.2.12`, but a matching implementation was not found in the linker
 
           # macOS
           # rustup target list | grep -F -e '-darwin'
@@ -292,7 +292,7 @@ jobs:
           fallback: none
       - run: printf 'QEMU_STRACE=1\n' >>"${GITHUB_ENV}"
         if: matrix.target != 'aarch64-pc-windows-gnullvm'
-      - uses: ./
+      - uses: $/
         with:
           target: ${{ matrix.target }}
           runner: ${{ matrix.runner }}
@@ -320,7 +320,7 @@ jobs:
       - run: /system/bin/sh -c set
         if: contains(matrix.target, '-android')
       # For debugging
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}-${{ matrix.os }}
           # TODO(windows host): No files were found with the provided path: /tmp/artifacts/. No artifacts will be uploaded.
@@ -334,16 +334,16 @@ jobs:
       matrix:
         container:
           # NB: Sync list with https://github.com/taiki-e/checkout-action/blob/HEAD/.github/workflows/ci.yml
-          # - ubuntu:14.04 # glibc 2.19
-          # - ubuntu:16.04 # glibc 2.23
-          - ubuntu:18.04 # glibc 2.27
-          - ubuntu:20.04 # glibc 2.31
+          # - ubuntu:14.04 # glibc 2.19, EoL, end of ESM
+          # - ubuntu:16.04 # glibc 2.23, EoL, end of ESM
+          - ubuntu:18.04 # glibc 2.27, EoL
+          - ubuntu:20.04 # glibc 2.31, EoL
           - ubuntu:22.04 # glibc 2.35
           - ubuntu:24.04 # glibc 2.39
           - ubuntu:26.04 # glibc 2.42
-          # - debian:9-slim # glibc 2.24
-          - debian:10-slim # glibc 2.28
-          - debian:11-slim # glibc 2.31
+          # - debian:9-slim # glibc 2.24, EoL, end of LTS
+          - debian:10-slim # glibc 2.28, EoL, end of LTS
+          # - debian:11-slim # glibc 2.31, EoL, end of LTS
           - debian:12-slim # glibc 2.36
           - debian:13-slim # glibc 2.41
         target:
@@ -390,9 +390,10 @@ jobs:
           - { container: debian:13-slim, target: armv5te-unknown-linux-gnueabi, package: libc6-dbg } # armel
           - { container: debian:13-slim, target: arm-unknown-linux-gnueabi, package: libc6-dbg } # armel
           - { container: debian:13-slim, target: armv7-unknown-linux-gnueabi, package: libc6-dbg } # armel
-          - { container: debian:13-slim, target: armv5te-unknown-linux-gnueabi, os: ubuntu-24.04-arm, runner: native, package: libc6-dbg } # armel
-          - { container: debian:13-slim, target: arm-unknown-linux-gnueabi, os: ubuntu-24.04-arm, runner: native, package: libc6-dbg } # armel
-          - { container: debian:13-slim, target: armv7-unknown-linux-gnueabi, os: ubuntu-24.04-arm, runner: native, package: libc6-dbg } # armel
+          # TODO: https://github.com/taiki-e/setup-cross-toolchain-action/issues/53
+          # - { container: debian:13-slim, target: armv5te-unknown-linux-gnueabi, os: ubuntu-24.04-arm, runner: native, package: libc6-dbg } # armel
+          # - { container: debian:13-slim, target: arm-unknown-linux-gnueabi, os: ubuntu-24.04-arm, runner: native, package: libc6-dbg } # armel
+          # - { container: debian:13-slim, target: armv7-unknown-linux-gnueabi, os: ubuntu-24.04-arm, runner: native, package: libc6-dbg } # armel
         # prettier-ignore
         exclude:
           # Toolchains not available on ubuntu 18.04
@@ -423,12 +424,12 @@ jobs:
     steps:
       - name: Install requirements (old debian)
         run: |
-          # In Debian, the old repositories is removed from the main mirrors some time after EoL.
+          # In Debian, the old repositories is removed from the main mirrors some time after end of LTS.
           codename=$(grep -E '^VERSION_CODENAME=' /etc/os-release | cut -d= -f2)
           sed -i /etc/apt/sources.list -e 's/deb.debian.org/archive.debian.org/g' \
             -e 's|security.debian.org|archive.debian.org/|g' \
             -e "/${codename}-updates/d"
-        if: startsWith(matrix.container, 'debian:10')
+        if: startsWith(matrix.container, 'debian:10') || startsWith(matrix.container, 'debian:11')
       - name: Install requirements (ubuntu/debian)
         run: |
           apt-get -o Acquire::Retries=10 -qq update
@@ -441,7 +442,7 @@ jobs:
           fallback: none
       - run: apt-get -qq -o Dpkg::Use-Pty=0 purge -y curl
         if: startsWith(matrix.container, 'ubuntu') || startsWith(matrix.container, 'debian')
-      - uses: ./
+      - uses: $/
         with:
           target: ${{ matrix.target }}
           runner: ${{ matrix.runner }}
@@ -470,7 +471,7 @@ jobs:
         id: test
       # TODO: we should replace ':' from matrix.container: "Error: The artifact name is not valid"
       # # For debugging
-      # - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      # - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       #   with:
       #     name: ${{ matrix.target }}-${{ matrix.container }}
       #     path: /tmp/artifacts/
@@ -500,7 +501,7 @@ jobs:
         with:
           tool: rust@nightly
           fallback: none
-      - uses: ./
+      - uses: $/
         with:
           target: ${{ matrix.target }}
           runner: valgrind
