@@ -224,7 +224,7 @@ jobs:
 <!-- omit in toc -->
 #### <a name="qemu-user-runner"></a>qemu-user runner
 
-The current default QEMU version is 11.0.
+The current default QEMU version is 11.1.
 
 We usually set QEMU CPU to `max` (or CPU newer than the default if `-cpu=max` is unavailable) to allow testing more CPU features. If you want to test for a specific CPU, you can override it by setting the `QEMU_CPU` environment variable.
 
@@ -241,15 +241,17 @@ You can select/pin the version by using `qemu` input option, or `@` syntax in `r
 - uses: step-security/setup-cross-toolchain-action@v1
   with:
     target: aarch64-unknown-linux-gnu
-    runner: qemu@8.1
+    runner: qemu@11.2
 ```
+
+Available QEMU versions: 7.2 - 11.2
 
 <!-- omit in toc -->
 #### <a name="valgrind-runner"></a>valgrind runner
 
 **Note:** binfmt does not work with this runner.
 
-The current default Valgrind version is 3.27.1.
+The current default Valgrind version is 3.28.0.
 
 The current default arguments passed to Valgrind is `-v --error-exitcode=1 --error-limit=no --leak-check=full --track-origins=yes --fair-sched=yes --gen-suppressions=all`. You can override it by setting the `CARGO_TARGET_<target name in upper underscore format>_RUNNER` environment variable.
 
@@ -347,7 +349,7 @@ For the `qemu-user` runner, see ["qemu-user runner" section for linux-gnu target
 
 | target | version | host | note |
 | ------ | ------- | ---- | ---- |
-| `aarch64-unknown-freebsd` | 12.4 (default), 13.5, 14.3 | Ubuntu, Debian [1] | tier3 |
+| `aarch64-unknown-freebsd` | 12.4 (default), 13.5, 14.3 | Ubuntu, Debian [1] | |
 | `i686-unknown-freebsd` | 12.4 (default), 13.5, 14.3 | Ubuntu, Debian [1] | |
 | `x86_64-unknown-freebsd` | 12.4 (default), 13.5, 14.3 | Ubuntu, Debian [1] | |
 
