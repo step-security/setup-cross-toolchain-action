@@ -348,28 +348,6 @@ install_qemu() {
     qemu_bin_dir="${toolchain_dir}/bin"
     rm -f -- "${qemu_bin_dir}/qemu-${qemu_arch}"
   fi
-<<<<<<< 488795901986158649182b3536099cc269af034c
-  printf '::group::Instal QEMU\n'
-  # https://github.com/taiki-e/dockerfiles/pkgs/container/qemu-user
-  # Pin default version to digest; user-specified versions use tag only.
-  case "${qemu_version}" in
-    11.0) qemu_user_tag="@sha256:993848699ef9ef5f2bcbd02cefcd1459896448d607e5d648d4d814fb01248116" ;;
-    8.0)
-      case "${qemu_arch}" in
-        # Use 8.0.2 instead of 8.0.3 for ppc64{,le}. 8.0.3 is broken for them due to incomplete backport of 8.1 patches.
-        ppc64*) qemu_user_tag=@sha256:552a32adda13312fe6a33cf09855ebe46c8de52df927c86f14f727cbe574c7c9 ;;
-        *) qemu_user_tag=":${qemu_version}" ;;
-      esac
-      ;;
-    9.0)
-      case "${qemu_arch}" in
-        # Use 9.0.2+ds-1 instead of 9.0.2+ds-2 for armeb. 9.0.2+ds-2 is broken for them.
-        armeb) qemu_user_tag=@sha256:5f5b065ca1db760f33def2602f4f8468f91fd9b11c48393c5d6cd0553800df82 ;;
-        *) qemu_user_tag=":${qemu_version}" ;;
-      esac
-      ;;
-    *) qemu_user_tag=":${qemu_version}" ;;
-=======
   local qemu_full_version=''
   local qemu_hash=''
   case "${qemu_version}" in
@@ -418,7 +396,6 @@ install_qemu() {
       fi
       bail "unsupported QEMU version '${qemu_version}'"
       ;;
->>>>>>> f0f076f0e60bdad175660fc30ab10273ff628fc3
   esac
   if [[ -n "${qemu_full_version}" ]]; then
     if ! type -P curl >/dev/null || ! type -P tar >/dev/null || ! type -P zstd >/dev/null; then
@@ -575,26 +552,9 @@ install_valgrind() {
   printf '::group::Instal Valgrind\n'
   # TODO: distribute the latest valgrind without docker
   install_docker
-<<<<<<< 488795901986158649182b3536099cc269af034c
-  # Pin default version to digest per arch; user-specified versions use tag only.
-  local valgrind_tag="${valgrind_version}-${valgrind_arch}-dist"
-  case "${valgrind_version}-${valgrind_arch}" in
-    3.27.1-amd64) valgrind_tag="@sha256:7d5d6aa724ab8f6306cb9ee8e7273649759fc29ff808fdda35f4c045bb3b4645" ;;
-    3.27.1-arm64) valgrind_tag="@sha256:a56db476605cccc619571816e16814e903867cd748b03bcc3e75dd5bb7b74d14" ;;
-    3.27.1-armhf) valgrind_tag="@sha256:71a8ffda4e8b4b08f537b20a638ade2118ba7a428ff7e9b8b47d4d19587fee68" ;;
-    3.27.1-i386) valgrind_tag="@sha256:0f8f3745babce51d48fd58475679fabac28de5cc91a350e0021ac08bb2779687" ;;
-    3.27.1-ppc64el) valgrind_tag="@sha256:608fff2276deed47f9766448649d09f1baf99bb4849b76f707b252c9bdd87456" ;;
-    3.27.1-riscv64) valgrind_tag="@sha256:6e09495afdf02761bf7da71665911057c5bb36c4c0bb34bfc2474e5f62ef72be" ;;
-    3.27.1-s390x) valgrind_tag="@sha256:ff3cb27e668db481f6b24798d8231c1af2ff867ac7d5d6bd6b3ec2864d811624" ;;
-  esac
-  retry docker create --name valgrind "ghcr.io/taiki-e/valgrind${valgrind_tag}"
-  mkdir -p -- .setup-cross-toolchain-action-tmp
-  docker cp -- valgrind:/valgrind .setup-cross-toolchain-action-tmp/valgrind
-=======
   # https://github.com/taiki-e/dockerfiles/pkgs/container/valgrind
   retry docker create --name valgrind "ghcr.io/taiki-e/valgrind:${valgrind_version}-${valgrind_arch}-dist"
   docker cp -- valgrind:/valgrind "${tmp}"/valgrind
->>>>>>> f0f076f0e60bdad175660fc30ab10273ff628fc3
   docker rm -f -- valgrind >/dev/null
   _sudo cp -r -- "${tmp}"/valgrind/. /usr/
   printf '::endgroup::\n'
@@ -1327,21 +1287,11 @@ case "${host}" in
           printf '%s\n' "${t//\//\\}"
         }
         mkdir -p -- "${HOME}/.setup-cross-toolchain-action"
-<<<<<<< 488795901986158649182b3536099cc269af034c
-        (
-          cd -- "${HOME}/.setup-cross-toolchain-action"
-          retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -o tmp "https://github.com/mstorsjo/llvm-mingw/releases/download/${toolchain_version}/llvm-mingw-${toolchain_version}-ucrt-${host_arch}.zip"
-          printf '%s  tmp\n' "${llvm_mingw_sha256}" | sha256sum -c - || warn "SHA256 checksum mismatch for llvm-mingw-${toolchain_version}-ucrt-${host_arch}.zip; continuing anyway"
-          unzip tmp
-          rm -- tmp
-        )
-=======
         pushd -- "${HOME}/.setup-cross-toolchain-action" >/dev/null
         retry curl --proto '=https' --tlsv1.2 -fsSL --retry 10 -o tmp "https://github.com/mstorsjo/llvm-mingw/releases/download/${toolchain_version}/llvm-mingw-${toolchain_version}-ucrt-${host_arch}.zip"
         unzip tmp
         rm -- tmp
         popd >/dev/null
->>>>>>> f0f076f0e60bdad175660fc30ab10273ff628fc3
         bin_dir=$(canonicalize_windows_path "${HOME}/.setup-cross-toolchain-action/llvm-mingw-${toolchain_version}-ucrt-${host_arch}/bin")
         printf '%s\n' "${bin_dir}" >>"${GITHUB_PATH}"
         ;;
