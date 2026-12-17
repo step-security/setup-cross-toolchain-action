@@ -5,8 +5,8 @@
   "action_type": "composite",
   "upstream": {
     "repository": "taiki-e/setup-cross-toolchain-action",
-    "synced_tag": "v1.42.0",
-    "synced_commit": "12b7ad4acfa95a1476779d6c06699b96ec1691f8",
+    "synced_tag": "v1.45.0",
+    "synced_commit": "2c4f1f98ffaee85d11b5409fb11d468fa847abf2",
     "archived": false
   }
 }
